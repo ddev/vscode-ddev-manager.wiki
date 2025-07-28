@@ -72,7 +72,7 @@ That’s it. Open any test file and click Run Test. The results will appear in t
 
 Install PHPMD extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd](https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd)
 
-Then, install PHPStan in your project:
+Then, install PHPMD in your project:
 
 `composer require --dev phpmd/phpmd`
 
