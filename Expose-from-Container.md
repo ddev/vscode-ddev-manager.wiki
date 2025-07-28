@@ -44,8 +44,104 @@ The key is the name of the tool, and the value is its absolute path in the conta
 
 You don’t need to do anything beyond following the extension’s setup instructions. Exposing commands makes the extension believe the tools are installed on the host system. That said, here are a few examples to help you configure some of the most commonly used extensions:
 
-### PHP Stan
+### PHPUnit
 
+Install PHPUnit extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=emallin.phpunit](https://marketplace.visualstudio.com/items?itemName=emallin.phpunit)
+
+Next, install PHPUnit in your project:
+
+`composer require --dev phpunit/phpunit`
+
+You have two configuration options:
+
+If you already have PHP exposed, use the following setting in your settings.json:
+
+```json
+"phpunit.phpunit": "vendor/bin/phpunit",
+```
+
+Alternatively, if you expose `phpunit` directly from the container, you can simply call phpunit from the terminal, tasks, etc. and use this config instead:
+
+```json
+"phpunit.phpunit": "phpunit",
+```
+
+That’s it. Open any test file and click Run Test. The results will appear in the terminal panel.
+
+### PHP Mess Detector
+
+Install PHPMD extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd](https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd)
+
+Then, install PHPStan in your project:
+
+`composer require --dev phpmd/phpmd`
+
+You also have two configuration options:
+
+If PHP is already exposed, add the following to your settings.json:
+
+```json
+"phpmd.command": "vendor/bin/phpmd",
+```
+
+Or, if you expose phpmd directly from the container:
+
+```json
+"phpmd.command": "phpmd",
+```
+
+That’s it, PHP Mess Detector is ready to use. Check the extension documentation for details on configuring rules and other advanced options.
+
+
+### PHPStan
+
+Install PHPStan extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=SanderRonde.phpstan-vscode](https://marketplace.visualstudio.com/items?itemName=SanderRonde.phpstan-vscode)
+
+Then, install PHPStan in your project:
+
+`composer require --dev phpstan/phpstan`
+
+Add your PHPStan configuration file (phpstan.neon.dist) to the root of your workspace.
+If you’re using a custom file name, you can set it in the extension settings using `phpstan.configFile`.
+
+You also have two configuration options:
+
+If PHP is already exposed, add the following to your settings.json:
+
+```json
+"phpstan.binPath": "php",
+"phpstan.binCommand": [
+  "vendor/bin/phpstan"
+],
+```
+
+Or, if you expose phpstan directly from the container:
+
+```json
+"phpstan.binCommand": [
+  "phpstan"
+],
+```
+
+### PHP CS Fixer
+
+Install PHP CS Fixer extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=junstyle.php-cs-fixer](https://marketplace.visualstudio.com/items?itemName=junstyle.php-cs-fixer)
+
+Then, install PHP CS Fixer in your project:
+
+`composer require --dev friendsofphp/php-cs-fixer`
+
+Add your PHP CS Fixer configuration file (.php-cs-fixer.php) to the root of your workspace.
+
+To make it work, you’ll need to expose php-cs-fixer from the container and configure the extension as follows:
+
+```json
+"php-cs-fixer.executablePath": "php-cs-fixer",
+```
+
+Unlike other extensions, PHP CS Fixer requires the tool itself to be exposed. There’s no universal standard for how extensions execute commands, some will prepend `php` to vendor/bin/phpunit, and will work correctly if PHP is exposed. Others, like this one, may try to run the binary directly (e.g. `vendor/bin/php-cs-fixer`) and will fail. In this case, simply exposing php-cs-fixer from the container ensures the extension can run it correctly.
+
+***
 
 ## Limitations
 
