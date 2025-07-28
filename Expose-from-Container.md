@@ -6,23 +6,17 @@ While the Dev Containers extension is great for accessing a container directly, 
 
 ## How to Expose from Container
 
-### Step 1
-
-In the DDEV Manager sidebar, click the option “Configure Expose from Container.”
+**Step 1:**  In the DDEV Manager sidebar, click the option “Configure Expose from Container.”
 Alternatively, open the Command Palette and type "ddev expose". Select “DDEV Expose: Configure Expose from Container” and press Enter.
 
-### Step 2
-
-You’ll be prompted to choose how you’d like to configure the exposure: Global or Workspace.
+**Step 2:** You’ll be prompted to choose how you’d like to configure the exposure: Global or Workspace.
 
 - **Global**: is ideal if you use the same tools across all projects, for example: PHP, Composer, Drush, WP-CLI, etc. This only needs to be done once, and every DDEV project you open in VS Code will have access to the exposed commands.
 - **Workspace**: is a better option if the tools you want to expose are specific to the current project and not needed elsewhere.
 
-**You can expose tools globally and per workspace at the same time. If both are configured, you’ll have access to global commands and your current workspace exposed commands.**
+**You can expose tools globally and per workspace at the same time. If both are configured, you’ll have access to global commands and your current workspace exposed**
 
-### Step 3
-
-In the final step, you’ll see a list of common tools. The extension will scan your vendor folder and show everything that’s currently installed. You can also add custom tools. [See How to Extend Expose from Container](https://github.com/ddev/vscode-ddev-manager/wiki/Expose-from-container/_edit#how-to-extend-expose-from-container).
+**Step 3:** In the final step, you’ll see a list of common tools. The extension will scan your vendor folder and show everything that’s currently installed. You can also add custom tools. [See How to Extend Expose from Container](https://github.com/ddev/vscode-ddev-manager/wiki/Expose-from-container/_edit#how-to-extend-expose-from-container).
 
 Once you’ve selected the tools you want to expose, click OK. Open a new terminal and try a command like `php -v`.
 
@@ -55,4 +49,6 @@ You don’t need to do anything beyond following the extension’s setup instruc
 
 ## Limitations
 
+There’s currently a bug in VS Code where, in certain cases, the order of entries in `PATH` is not respected on macOS ([microsoft/vscode#187955](https://github.com/microsoft/vscode/issues/187955)). This means that if, for example, you have PHP installed on your host and also expose PHP from the container, VS Code may use the version from your host machine instead.
 
+It’s not a deal breaker, as the main goal of this feature is to eliminate the need to install development tools on your host system altogether.
