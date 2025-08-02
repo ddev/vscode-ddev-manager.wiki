@@ -4,6 +4,8 @@
 
 While the Dev Containers extension is great for accessing a container directly, some features behave differently. For example, native file pickers are replaced by the command palette, and extensions must be installed and configured inside the container. The VS Code Manager extension relies on the file picker API for actions like adding new projects or importing databases, and these features behave differently inside a container.
 
+Unlike DDEV commands such as `ddev php`, all exposed commands respect your host working directory, so you can `cd` into any directory and run them with consistent behavior, just as if they were installed on the host.
+
 ## How to Expose from Container
 
 **Step 1:**  In the DDEV Manager sidebar, click the option “Configure Expose from Container.”
@@ -31,18 +33,26 @@ To remove previously exposed commands, follow the same steps as above. In Step 3
 You can expose additional tools by modifying your settings.json. Add the following:
 
 ```json
-"ddevManager.registerPathsToExpose": {
-    "rsync": "/usr/bin/rsync",
-    "apt-get": "/usr/bin/apt-get",
-    "sqlite3": "/usr/bin/sqlite3"
-  },
+"ddevManager.registerPathsToExpose": [
+    "/usr/bin/sqlite3"
+],
 ```
 
-The key is the name of the tool, and the value is its absolute path in the container. These new tools will now appear in the list when configuring exposure.
+These new tools will now appear in the list when configuring exposure. After exposed, you can simply call `sqlite3` (just the name without full path) in the terminal, tasks and extensions.
 
 ## Configuring Extensions
 
 You don’t need to do anything beyond following the extension’s setup instructions. Exposing commands makes the extension believe the tools are installed on the host system. That said, here are a few examples to help you configure some of the most commonly used extensions:
+
+***
+
+### PHP by DEVSENSE
+
+Install PHPUnit extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=emallin.phpunit](https://marketplace.visualstudio.com/items?itemName=emallin.phpunit)
+
+Next, expose PHP and Composer and that's it, the extension will detect them and you'll be able to use specific features that depend on those binaries.
+
+***
 
 ### PHPUnit
 
@@ -68,6 +78,8 @@ Alternatively, if you expose `phpunit` directly from the container, you can simp
 
 That’s it. Open any test file and click Run Test. The results will appear in the terminal panel.
 
+***
+
 ### PHP Mess Detector
 
 Install PHPMD extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd](https://marketplace.visualstudio.com/items?itemName=ecodes.vscode-phpmd)
@@ -92,6 +104,7 @@ Or, if you expose phpmd directly from the container:
 
 That’s it, PHP Mess Detector is ready to use. Check the extension documentation for details on configuring rules and other advanced options.
 
+***
 
 ### PHPStan
 
@@ -123,6 +136,31 @@ Or, if you expose phpstan directly from the container:
 ],
 ```
 
+***
+
+### PHP Sniffer & Beautifier / phpcs & phpcbf
+
+Install PHP Sniffer & Beautifier extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=ValeryanM.vscode-phpsab](https://marketplace.visualstudio.com/items?itemName=ValeryanM.vscode-phpsab)
+
+Then, install phpcs in your project:
+
+`composer require --dev squizlabs/php_codesniffer`
+
+You DO NOT need to configure `phpsab.executablePathCS` or `phpsab.executablePathCBF` The extension will automatically detect and use them.
+
+If for some reason you want to add it in the settings you need to configure it like this:
+
+```json
+"phpsab.executablePathCS": "./vendor/bin/phpcs",
+"phpsab.executablePathCBF": "./vendor/bin/phpcbf",
+```
+
+**Note about the formatter:** the formatter works but the extension has an issue. It's code checks the command’s exit status, and if it’s 0, it assumes that no fixable errors were found, so nothing was fixed. However, as mentioned in [this comment](https://github.com/junstyle/vscode-php-cs-fixer/issues/15#issuecomment-681158506), an exit status of 0 now always means success.
+
+I modified the extension locally to change the status code check, and after that, the files were formatted correctly. This is probably the best phpcs extension available (I tested all of them). If you need proper phpcbf support, consider opening an issue or submitting a pull request in the extension’s repository.
+
+***
+
 ### PHP CS Fixer
 
 Install PHP CS Fixer extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=junstyle.php-cs-fixer](https://marketplace.visualstudio.com/items?itemName=junstyle.php-cs-fixer)
@@ -145,6 +183,14 @@ Unlike other extensions, PHP CS Fixer requires the tool itself to be exposed. Th
 
 ## Limitations
 
-There’s currently a bug in VS Code where, in certain cases, the order of entries in `PATH` is not respected on macOS ([microsoft/vscode#187955](https://github.com/microsoft/vscode/issues/187955)). This means that if, for example, you have PHP installed on your host and also expose PHP from the container, VS Code may use the version from your host machine instead.
+**Extension support:** Extensions do not follow any strict standards when it comes to their design. For this method to work the extension simply needs to use VS Code’s process.env when running commands, rely on the proper VS Code API or at the very least respect the executable path you configure. In some extensions I tested, if the path was configured like `phpcs` the extension prepended the workspace path and run it like `/User/name/workspace/phpcs` while others tried to check if the file actually exists in `/User/name/workspace/phpcs` instead of running the command `phpcs` and check the output.
+
+I tested several extensions and in most cases it worked correctly, a special case was phpcs where 99% of them are forks of an unmaintained extension created almost 10 years ago and nothing worked, PHP Sniffer & Beautifier is a most recent extension that uses phpcs and was created in 2022, worked as soon as it was installed without any configuration. So make sure you use newer and maintained extensions.
+
+Some formatters create temporary files in your system’s temp directory. When this happens, the extension will automatically move the file from the temp directory to your workspace and adjust the command arguments so the container can access it.
+
+Most extensions should work, but if you encounter one that does not or need help configuring it, please open an issue so we can test it.
+
+About `PATH` in macOS. There’s currently a bug in VS Code where, in certain cases, the order of entries in `PATH` is not respected on macOS ([microsoft/vscode#187955](https://github.com/microsoft/vscode/issues/187955)). This means that if, for example, you have PHP installed on your host and also expose PHP from the container, VS Code may use the version from your host machine instead.
 
 It’s not a deal breaker, as the main goal of this feature is to eliminate the need to install development tools on your host system altogether.
