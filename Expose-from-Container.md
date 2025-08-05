@@ -11,6 +11,9 @@ Unlike DDEV commands such as `ddev php`, all exposed commands respect your host 
 **Step 1:**  In the DDEV Manager sidebar, click the option “Configure Expose from Container.”
 Alternatively, open the Command Palette and type "ddev expose". Select “DDEV Expose: Configure Expose from Container” and press Enter.
 
+<img width="600" alt="DDEV Expose" src="https://github.com/user-attachments/assets/d25cb27a-dc67-47a0-b925-e24efa993f01" />
+
+
 **Step 2:** You’ll be prompted to choose how you’d like to configure the exposure: Global or Workspace.
 
 - **Global**: is ideal if you use the same tools across all projects, for example: PHP, Composer, Drush, WP-CLI, etc. This only needs to be done once, and every DDEV project you open in VS Code will have access to the exposed commands.
@@ -42,7 +45,7 @@ These new tools will now appear in the list when configuring exposure. After exp
 
 ## Configuring Extensions
 
-Once exposed commands are configured, you only need to follow the extension’s setup instructions. Here are a few examples to help you configure some of the most commonly used ones. This is unrelated to the expose command and simply reflects the differences in how each extension works.
+Once exposed commands are configured, you don’t need to do anything special, just follow the extension’s setup instructions. Here are a few examples to help you configure some of the most commonly used ones. The following configuration is unrelated to the expose command functionality and simply reflects how each extension works differently.
 
 ***
 
@@ -197,8 +200,12 @@ Unlike other extensions, PHP CS Fixer requires the tool itself to be exposed. Th
 
 ## Troubleshooting
 
-If an extension isn’t working as expected, you can enable debugging in the DDEV Manager extension settings by checking “Enable Debug”. Once enabled, every time an extension calls an exposed command, two files will be created in your workspace root: commands-ddev.txt and commands-env-vars.txt. These files contain useful information to help you understand what the extension is doing and how the exposed command is handling it. Remember to disable debugging when you’re done.
+If an extension isn’t working as expected after exposing the commands and configuring it, you can try the following steps:
 
+1.- Enable debugging in the DDEV Manager extension settings by checking “Enable Debug”. Once enabled, every time an extension calls an exposed command, two files will be created in your workspace root: commands-ddev.txt and commands-env-vars.txt. These files contain useful information to help you understand what the extension is doing and how the exposed command is handling it. Remember to disable debugging when you’re done.
+
+2.- Restart your editor
+Some extensions (though uncommon) only check for the binary when they are activated. If you configure the exposed commands afterward, the extension may not recheck its existence. A simple restart, or restarting the extensions host will usually fix this.
 
 ## Considerations
 
@@ -206,7 +213,7 @@ If an extension isn’t working as expected, you can enable debugging in the DDE
 
 For this method to work, the extension only needs to provide an option to configure the executable path, and all the extensions I tested included this option.
 
-The challenging part, which is unrelated to the expose feature, is that each extension handles the executable path differently. In many extensions, if you configure the path as `phpcs`, the extension simply calls `phpcs` with the provided arguments. In others, if you configure it the same way, the extension prepends the workspace path and tries to run it as `/User/name/workspace/phpcs`. Some extensions even check whether `/User/name/workspace/phpcs` actually exists instead of running the `phpcs` command and inspecting the result. Even in these cases, you can still point the extension to the workspace exposed command to make it work. The key point is that every extension behaves differently, so figuring out the correct configuration is essential. If you need help configuring an extension, please open an issue and we’ll be happy to take a look.
+The challenging part, which is unrelated to the expose feature, is that each extension handles the executable path differently. In many extensions, if you configure the path as `phpcs`, the extension simply executes `phpcs`. In others, if you configure it the same way, the extension prepends the workspace path and tries to run it as `/User/name/workspace/phpcs`. Some extensions even check whether `/User/name/workspace/phpcs` actually exists instead of running the `phpcs` command and inspecting the result. Even in these cases, you can still point the extension to the workspace exposed command to make it work. The key point is that every extension behaves differently, so figuring out the correct configuration is essential. If you need help configuring an extension, please open an issue and we’ll be happy to take a look.
 
 #### Project running
 
