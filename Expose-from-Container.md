@@ -42,7 +42,7 @@ These new tools will now appear in the list when configuring exposure. After exp
 
 ## Configuring Extensions
 
-You don’t need to do anything beyond following the extension’s setup instructions. Exposing commands makes the extension believe the tools are installed on the host system. That said, here are a few examples to help you configure some of the most commonly used extensions:
+Once exposed commands are configured, you only need to follow the extension’s setup instructions. Here are a few examples to help you configure some of the most commonly used ones. This is unrelated to the expose command and simply reflects the differences in how each extension works.
 
 ***
 
@@ -155,9 +155,23 @@ If for some reason you want to add it in the settings you need to configure it l
 "phpsab.executablePathCBF": "./vendor/bin/phpcbf",
 ```
 
-**Note about the formatter:** the formatter works but the extension has an issue. It's code checks the command’s exit status, and if it’s 0, it assumes that no fixable errors were found, so nothing was fixed. However, as mentioned in [this comment](https://github.com/junstyle/vscode-php-cs-fixer/issues/15#issuecomment-681158506), an exit status of 0 now always means success.
+***
 
-I modified the extension locally to change the status code check, and after that, the files were formatted correctly. This is probably the best phpcs extension available (I tested all of them). If you need proper phpcbf support, consider opening an issue or submitting a pull request in the extension’s repository.
+### PHP CodeSniffer 
+
+_The extension above is a better option. This one is included only to illustrate how different extensions handle executables._
+
+Install PHP CodeSniffer extension from the marketplace: [https://marketplace.visualstudio.com/items?itemName=shevaua.phpcs](https://marketplace.visualstudio.com/items?itemName=shevaua.phpcs)
+
+Then, install phpcs in your project:
+
+`composer require --dev squizlabs/php_codesniffer`
+
+To make it work, you need to expose phpcs at the workspace level. This is because this extension (and all its forks) ignore your configured executable path and instead prepend the workspace’s full path. Additionally, this extension checks that the binary exists in the specified path, so it must be configured as follows:
+
+```json
+"phpcs.executablePath": ".ddev/commands/web/exposed/phpcs",
+```
 
 ***
 
@@ -181,16 +195,24 @@ Unlike other extensions, PHP CS Fixer requires the tool itself to be exposed. Th
 
 ***
 
-## Limitations
+## Troubleshooting
 
-**Extension support:** Extensions do not follow any strict standards when it comes to their design. For this method to work the extension simply needs to use VS Code’s process.env when running commands, rely on the proper VS Code API or at the very least respect the executable path you configure. In some extensions I tested, if the path was configured like `phpcs` the extension prepended the workspace path and run it like `/User/name/workspace/phpcs` while others tried to check if the file actually exists in `/User/name/workspace/phpcs` instead of running the command `phpcs` and check the output.
+If an extension isn’t working as expected, you can enable debugging in the DDEV Manager extension settings by checking “Enable Debug”. Once enabled, every time an extension calls an exposed command, two files will be created in your workspace root: commands-ddev.txt and commands-env-vars.txt. These files contain useful information to help you understand what the extension is doing and how the exposed command is handling it. Remember to disable debugging when you’re done.
 
-I tested several extensions and in most cases it worked correctly, a special case was phpcs where 99% of them are forks of an unmaintained extension created almost 10 years ago and nothing worked, PHP Sniffer & Beautifier is a most recent extension that uses phpcs and was created in 2022, worked as soon as it was installed without any configuration. So make sure you use newer and maintained extensions.
 
-Some formatters create temporary files in your system’s temp directory. When this happens, the extension will automatically move the file from the temp directory to your workspace and adjust the command arguments so the container can access it.
+## Considerations
 
-Most extensions should work, but if you encounter one that does not or need help configuring it, please open an issue so we can test it.
+#### Extension support:
 
+For this method to work, the extension only needs to provide an option to configure the executable path, and all the extensions I tested included this option.
+
+The challenging part, which is unrelated to the expose feature, is that each extension handles the executable path differently. In many extensions, if you configure the path as `phpcs`, the extension simply calls `phpcs` with the provided arguments. In others, if you configure it the same way, the extension prepends the workspace path and tries to run it as `/User/name/workspace/phpcs`. Some extensions even check whether `/User/name/workspace/phpcs` actually exists instead of running the `phpcs` command and inspecting the result. Even in these cases, you can still point the extension to the workspace exposed command to make it work. The key point is that every extension behaves differently, so figuring out the correct configuration is essential. If you need help configuring an extension, please open an issue and we’ll be happy to take a look.
+
+#### Project running
+
+Obviously, your project must be running. If it isn’t, extensions like linters will show error notifications every time you open a file. While it’s uncommon, some extensions may only check for the executable when they start or when their configuration changes. In those cases, if you start your project later and an extension still reports errors about the executable, you can open the command palette and type `Restart Extension Host`.
+
+#### VS Code Bug
 About `PATH` in macOS. There’s currently a bug in VS Code where, in certain cases, the order of entries in `PATH` is not respected on macOS ([microsoft/vscode#187955](https://github.com/microsoft/vscode/issues/187955)). This means that if, for example, you have PHP installed on your host and also expose PHP from the container, VS Code may use the version from your host machine instead.
 
 It’s not a deal breaker, as the main goal of this feature is to eliminate the need to install development tools on your host system altogether.
